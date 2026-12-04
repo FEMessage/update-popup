@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.3.0](https://github.com/FEMessage/update-popup/compare/v1.2.1...v1.3.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **i18n:** 修复文案合并、toast 样式作用域与 locale 兜底 ([2931c63](https://github.com/FEMessage/update-popup/commit/2931c63))
+
+
+### Features
+
+* **i18n:** 支持提示文案多语言 ([a0b512b](https://github.com/FEMessage/update-popup/commit/a0b512b))
+
+
+
 ### [1.2.1](https://github.com/FEMessage/update-popup/compare/v1.2.0...v1.2.1) (2026-12-04)
 
 
