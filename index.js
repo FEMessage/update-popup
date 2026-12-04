@@ -11,11 +11,17 @@
  *  versionFileName?: string
  *  auto?: boolean
  *  versionType?: string
+ *  i18n?: {
+ *    defaultLocale?: string
+ *    fallbackLocale?: string
+ *    locales?: {[locale: string]: {title?: string, action?: string}}
+ *  }
  * }} UpdatePopupOptions
  */
 
 const fs = require('fs-extra')
 const _get = require('lodash.get')
+const DEFAULT_LOCALES = require('./src/locales.json')
 const {
   resolveWebpackEntry,
   replaceStr,
@@ -34,6 +40,42 @@ const VERSION_TYPES = {
   TIMESTAMP: 'timestamp'
 }
 
+/**
+ * 校验并归一化 i18n 选项，内置文案按 locale、按 key 合并。
+ *
+ * @type {(i18n?: UpdatePopupOptions['i18n']) => {
+ *   defaultLocale: string
+ *   fallbackLocale: string
+ *   locales: {[locale: string]: {[key: string]: string}}
+ * }}}
+ */
+function normalizeI18n(i18n = {}) {
+  const options = i18n || {}
+  const defaultLocale =
+    typeof options.defaultLocale === 'string' && options.defaultLocale
+      ? options.defaultLocale
+      : 'zh-CN'
+  const fallbackLocale =
+    typeof options.fallbackLocale === 'string' && options.fallbackLocale
+      ? options.fallbackLocale
+      : defaultLocale
+
+  const locales = {}
+  for (const locale of Object.keys(DEFAULT_LOCALES)) {
+    locales[locale] = Object.assign({}, DEFAULT_LOCALES[locale])
+  }
+  const overrides = options.locales
+  if (overrides && typeof overrides === 'object') {
+    for (const locale of Object.keys(overrides)) {
+      const messages = overrides[locale]
+      if (!messages || typeof messages !== 'object') continue
+      locales[locale] = Object.assign({}, locales[locale], messages)
+    }
+  }
+
+  return {defaultLocale, fallbackLocale, locales}
+}
+
 class UpdatePopup {
   /** @param {UpdatePopupOptions} options */
   constructor(options) {
@@ -44,10 +86,13 @@ class UpdatePopup {
         envKey: 'UPDATE_POPUP_VERSION',
         versionFileName: 'update_popup_version.txt',
         auto: false, // 是否自动生成 version
-        versionType: VERSION_TYPES.TIMESTAMP // 自动生成的 version 的方式
+        versionType: VERSION_TYPES.TIMESTAMP, // 自动生成的 version 的方式
+        i18n: {} // 提示文案的多语言配置，缺省使用内置 zh-CN
       },
       options
     )
+
+    this.options.i18n = normalizeI18n(this.options.i18n)
 
     if (this.options.auto) {
       if (!Object.values(VERSION_TYPES).includes(this.options.versionType)) {
@@ -105,6 +150,12 @@ class UpdatePopup {
             this.options.versionFileName
           )
         }
+      )
+
+      // 文案配置独立成文件，用 JSON.stringify 写入，避免文案中的 `{{` 破坏模板
+      fs.outputFileSync(
+        resolveApp('config.js'),
+        `export default ${JSON.stringify(this.options.i18n)}\n`
       )
     })
 

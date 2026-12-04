@@ -1,0 +1,10 @@
+{
+  "zh-CN": {
+    "title": "发现新版本可用",
+    "action": "刷新"
+  },
+  "en-US": {
+    "title": "A new version is available",
+    "action": "Refresh"
+  }
+}

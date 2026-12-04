@@ -1,5 +1,18 @@
 import 'vercel-toast/dist/vercel-toast.css'
 import {createToast} from 'vercel-toast'
+// 构建产物为 app/main.js 时解析到 app/config.js（插件生成）；
+// 直接运行 src/main.js 时解析到 src/config.js（默认配置）。
+import __UPDATE_POPUP_CONFIG__ from './config'
+// 生成目录 app/ 与本目录 src/ 的上一级都是包根目录，两种运行方式都指向 src/i18n.js
+import {
+  DEFAULT_LOCALES,
+  mergeLocales,
+  pickMessage,
+  resolveLocale
+} from '../src/i18n'
+
+const CATALOG = mergeLocales(DEFAULT_LOCALES, __UPDATE_POPUP_CONFIG__.locales)
+const TOAST_STYLE_ID = 'update-popup-i18n-style'
 
 main()
 
@@ -28,14 +41,44 @@ function main() {
 
     // 延后 1 秒显示以使得没有那么唐突
     setTimeout(() => {
-      createToast('发现新版本可用', {
+      // 在弹窗时刻解析，应用内切换语言后只要同步了 <html lang>，下次弹窗即为新语言
+      const locale = resolveLocale(
+        Object.keys(CATALOG),
+        [
+          document.documentElement && document.documentElement.lang,
+          navigator.language
+        ],
+        __UPDATE_POPUP_CONFIG__.fallbackLocale,
+        __UPDATE_POPUP_CONFIG__.defaultLocale
+      )
+      const title = pickMessage(
+        CATALOG,
+        locale,
+        'title',
+        __UPDATE_POPUP_CONFIG__.defaultLocale
+      )
+      const action = pickMessage(
+        CATALOG,
+        locale,
+        'action',
+        __UPDATE_POPUP_CONFIG__.defaultLocale
+      )
+
+      injectToastStyle()
+
+      const toast = createToast(title, {
         action: {
-          text: '刷新',
+          text: action,
           callback: () => {
             window.location.reload()
           }
         }
       })
+
+      if (toast && toast.el) {
+        toast.el.setAttribute('lang', locale)
+        // 预留 RTL 位置：解析出 dir 时在此设置 toast.el.setAttribute('dir', dir)
+      }
     }, OneSecondMS)
   }
 
@@ -67,6 +110,23 @@ function main() {
         }
       })
   }
+}
+
+/**
+ * 覆盖 vercel-toast 的固定宽度，并允许提示文案换行，避免长文案在窄屏被裁切。
+ * 用 JS 注入而非额外 CSS 文件，宿主无需配置样式处理器。
+ */
+function injectToastStyle() {
+  if (document.getElementById(TOAST_STYLE_ID)) return
+
+  const style = document.createElement('style')
+  style.id = TOAST_STYLE_ID
+  style.textContent = [
+    '.toast-container{max-width:calc(100vw - 40px)}',
+    '.toast-container .toast{width:min(468px, calc(100vw - 40px))}',
+    '.toast-container .toast .toast-text{white-space:normal;word-break:break-word;overflow-wrap:anywhere}'
+  ].join('')
+  document.head.appendChild(style)
 }
 
 /** @type {(newVersion: string, currentVersion: string) => boolean}*/

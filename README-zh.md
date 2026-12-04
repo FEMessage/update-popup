@@ -156,6 +156,42 @@ TypeScript 项目可在类型入口（如 `env.d.ts`）引用虚拟模块声明�
 
 版本号文件名。
 
+### options.i18n
+
+- Type: `object`
+- Default: `{defaultLocale: 'zh-CN', fallbackLocale: 'zh-CN', locales: {}}`
+
+提示文案的多语言配置。内置 `zh-CN`、`en-US` 两份文案，项目覆盖按 locale、按 key 合并，可只覆盖其中一个字段。
+
+```js
+// vite.config.js
+import updatePopup from '@femessage/update-popup/vite'
+import zhCN from './src/i18n/locales/zh-CN'
+import enUS from './src/i18n/locales/en-US'
+
+export default {
+  plugins: [
+    updatePopup({
+      auto: true,
+      i18n: {
+        defaultLocale: 'zh-CN',
+        fallbackLocale: 'en-US',
+        locales: {
+          'zh-CN': zhCN.updatePopup,
+          'en-US': enUS.updatePopup
+        }
+      }
+    })
+  ]
+}
+```
+
+弹窗显示时按 `document.documentElement.lang`、`navigator.language` 的顺序解析语言：精确匹配 → 语言前缀匹配（如 `en-GB` → `en-US`；`zh-TW` 不会降级命中 `zh-CN`）→ `fallbackLocale` → `defaultLocale`。缺 key 时依次回退 `defaultLocale` 与内置文案，不会渲染空串。
+
+**注意**：应用内切换语言时必须同步更新 `document.documentElement.lang`（BCP-47，如 `zh-CN` / `en-US`），它是当前语言的唯一公开事实来源，否则弹窗仍使用旧语言。
+
+[⬆ Back to Top](#table-of-contents)
+
 ## Notice
 
 ### QianKun（乾坤）
