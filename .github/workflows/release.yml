@@ -1,0 +1,76 @@
+name: Release
+
+# master 是发布分支：代码在 dev 上已经过 CI 与 PR 评审，这里只做发布，不再重复跑测试
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # standard-version 需要完整的 tag 历史来确定下一个版本号
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+          registry-url: https://registry.npmjs.org
+
+      - name: Enable yarn (corepack)
+        run: corepack enable
+
+      - name: Install
+        run: yarn install --frozen-lockfile
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump version and changelog
+        id: bump
+        run: |
+          before=$(git rev-parse HEAD)
+          yarn stdver
+          after=$(git rev-parse HEAD)
+          if [ "$before" = "$after" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No version bump, skip publishing"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "tag=$(git describe --tags --abbrev=0)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push commit and tags
+        if: steps.bump.outputs.changed == 'true'
+        run: git push origin HEAD:master --follow-tags
+
+      - name: Publish to npm
+        if: steps.bump.outputs.changed == 'true'
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create GitHub release
+        if: steps.bump.outputs.changed == 'true'
+        run: yarn release
+        env:
+          GREN_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Notify DingTalk
+        if: steps.bump.outputs.changed == 'true'
+        run: ./notify.sh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DINGTALK_ROBOT_TOKEN: ${{ secrets.DINGTALK_ROBOT_TOKEN }}
