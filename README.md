@@ -79,6 +79,31 @@ import '@femessage/update-popup/app/main'
 
 It's so easy.
 
+### Vite
+
+`index.js` is a webpack plugin. Use `@femessage/update-popup/vite` in Vite:
+
+```js
+// vite.config.js
+import updatePopup from '@femessage/update-popup/vite'
+
+export default {
+  plugins: [updatePopup({auto: true})]
+}
+```
+
+Vite has no webpack entry injection, so import the runtime once in your app entry:
+
+```js
+// src/main.js
+import 'virtual:update-popup'
+```
+
+The version file is emitted to the root of `outDir`, and its URL is resolved
+against Vite's `base`. `options.inject` and `options.publicPath` are ignored in Vite.
+
+No version file is generated in dev, and the runtime returns early without checking.
+
 [⬆ Back to Top](#table-of-contents)
 
 ## Options

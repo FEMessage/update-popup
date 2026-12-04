@@ -18,6 +18,7 @@
     "src",
     "utils",
     "index.js",
+    "vite.js",
     "nuxt.js",
     "poi.js"
   ],
