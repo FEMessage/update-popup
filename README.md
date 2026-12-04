@@ -1,6 +1,6 @@
 # update-popup
 
-[![Build Status](https://badgen.net/travis/FEMessage/update-popup/master)](https://travis-ci.com/FEMessage/update-popup)
+[![CI](https://github.com/FEMessage/update-popup/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/FEMessage/update-popup/actions/workflows/ci.yml)
 [![NPM Download](https://badgen.net/npm/dm/@femessage/update-popup)](https://www.npmjs.com/package/@femessage/update-popup)
 [![NPM Version](https://badge.fury.io/js/%40femessage%2Fupdate-popup.svg)](https://www.npmjs.com/package/@femessage/update-popup)
 [![NPM License](https://badgen.net/npm/license/@femessage/update-popup)](https://github.com/FEMessage/update-popup/blob/master/LICENSE)
@@ -35,6 +35,7 @@ yarn add @femessage/update-popup
 [⬆ Back to Top](#table-of-contents)
 
 ## Usage
+
 ### popup.txt
 
 You need to set environment variables `UPDATE_POPUP_VERSION`, when iteratively updating, modify the variables greater than current value.
@@ -55,19 +56,19 @@ Project configurations:
 ```js
 // nuxt.config.js
 const config = {
-  modules: [
-    ['@femessage/update-popup/nuxt', {auto: true}]
-  ]
+  modules: [['@femessage/update-popup/nuxt', {auto: true}]]
 }
 ```
 
 ```js
-// vue.config.js 
-// poi.config.js 
+// vue.config.js
+// poi.config.js
 // .umirc.ts
 const config = {
   chainWebpack: config => {
-    config.plugin('femessage-update-popup').use(require('@femessage/update-popup'), [{auto: true}])
+    config
+      .plugin('femessage-update-popup')
+      .use(require('@femessage/update-popup'), [{auto: true}])
   }
 }
 
@@ -75,7 +76,6 @@ const config = {
 // you may need to ignore IDE's warning
 import '@femessage/update-popup/app/main'
 ```
-
 
 It's so easy.
 
@@ -217,6 +217,16 @@ For those who are interested in contributing to this project, such as:
 - implement a new feature
 
 Please refer to our [contributing guide](https://github.com/FEMessage/.github/blob/master/CONTRIBUTING.md).
+
+### Release
+
+CI and publishing run on GitHub Actions (`.github/workflows/ci.yml`):
+
+- every push and pull request runs `yarn test`;
+- after merging into `master`, `standard-version` bumps the version and writes the CHANGELOG based on commit messages, then pushes the commit and tag;
+- when a new version is produced it runs `npm publish`, creates a GitHub Release, and sends a DingTalk notification.
+
+Configure `NPM_TOKEN` and `DINGTALK_ROBOT_TOKEN` in Settings → Secrets.
 
 [⬆ Back to Top](#table-of-contents)
 

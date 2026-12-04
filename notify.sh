@@ -1,29 +1,33 @@
 #!/bin/sh
-if [ "$TRAVIS_TEST_RESULT" != "0" ]
-then
-  echo "build not success, bye"
-  exit 1
+# 发布成功后推送钉钉通知
+# 依赖环境变量：GITHUB_REPOSITORY、GITHUB_TOKEN、DINGTALK_ROBOT_TOKEN
+set -e
+
+if [ -z "$DINGTALK_ROBOT_TOKEN" ]; then
+  echo "DINGTALK_ROBOT_TOKEN 未配置，跳过通知"
+  exit 0
 fi
 
-ORG_NAME=$(echo "$TRAVIS_REPO_SLUG" | cut -d '/' -f 1)
-REPO_NAME=$(echo "$TRAVIS_REPO_SLUG" | cut -d '/' -f 2)
+REPO_NAME=${GITHUB_REPOSITORY#*/}
+api="https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest"
 
-git remote add github https://$GITHUB_TOKEN@github.com/$TRAVIS_REPO_SLUG.git > /dev/null 2>&1
-git push github HEAD:master --follow-tags
+resp=$(curl -fsSL \
+  -H "Authorization: token $GITHUB_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  "$api")
 
-GREN_GITHUB_TOKEN=$GITHUB_TOKEN yarn release
+html_url=$(printf '%s' "$resp" | jq -r '.html_url')
+body=$(printf '%s' "$resp" | jq -r '.body')
+version=${html_url##*/}
 
-url=https://api.github.com/repos/$TRAVIS_REPO_SLUG/releases/latest
-resp_tmp_file=resp.tmp
+payload=$(jq -n \
+  --arg title "$REPO_NAME 更新 $version" \
+  --arg text "@所有人
+# [$REPO_NAME($version)]($html_url)
+$body" \
+  '{msgtype: "markdown", markdown: {title: $title, text: $text}}')
 
-curl -H "Authorization: token $GITHUB_TOKEN" $url > $resp_tmp_file
-
-html_url=$(sed -n 5p $resp_tmp_file | sed 's/\"html_url\"://g' | awk -F '"' '{print $2}')
-body=$(grep body < $resp_tmp_file | sed 's/\"body\"://g;s/\"//g')
-version=$(echo $html_url | awk -F '/' '{print $NF}')
-
-msg='{"msgtype": "markdown", "markdown": {"title": "'$REPO_NAME'更新", "text": "@所有人\n# ['$REPO_NAME'('$version')]('$html_url')\n'$body'"}}'
-
-curl -X POST https://oapi.dingtalk.com/robot/send\?access_token\=$DINGTALK_ROBOT_TOKEN -H 'Content-Type: application/json' -d "$msg"
-
-rm $resp_tmp_file
+curl -fsS -X POST \
+  "https://oapi.dingtalk.com/robot/send?access_token=$DINGTALK_ROBOT_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d "$payload"
