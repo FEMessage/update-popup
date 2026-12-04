@@ -66,6 +66,37 @@ const config = {
 
 就这么简单！
 
+### Vite
+
+`index.js` 是 webpack 插件，在 Vite 中请使用 `@femessage/update-popup/vite`：
+
+```js
+// vite.config.js
+import updatePopup from '@femessage/update-popup/vite'
+
+export default {
+  plugins: [updatePopup({auto: true})]
+}
+```
+
+Vite 没有 webpack 的入口注入机制，需要手动在应用入口引入一次运行时：
+
+```js
+// src/main.js
+import 'virtual:update-popup'
+```
+
+构建时版本号文件会输出到 `outDir` 根目录，访问路径由 Vite 的 `base` 决定，
+`options.inject` 与 `options.publicPath` 在 Vite 下不生效。
+
+开发环境不生成版本号文件，运行时代码也会直接返回，不会发起检测。
+
+TypeScript 项目可在类型入口（如 `env.d.ts`）引用虚拟模块声明：
+
+```ts
+/// <reference types="@femessage/update-popup/client" />
+```
+
 [⬆ Back to Top](#table-of-contents)
 
 ## Options
