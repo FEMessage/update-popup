@@ -220,11 +220,12 @@ Please refer to our [contributing guide](https://github.com/FEMessage/.github/bl
 
 ### Release
 
-CI and publishing run on GitHub Actions (`.github/workflows/ci.yml`):
+CI and publishing run on GitHub Actions:
 
-- every push and pull request runs `yarn test`;
-- after merging into `master`, `standard-version` bumps the version and writes the CHANGELOG based on commit messages, then pushes the commit and tag;
-- when a new version is produced it runs `npm publish`, creates a GitHub Release, and sends a DingTalk notification.
+- `.github/workflows/ci.yml` — pushes to `dev` and every pull request run `yarn test`;
+- `.github/workflows/release.yml` — a push to `master` releases: `standard-version` bumps the version and writes the CHANGELOG based on commit messages, then pushes the commit and tag, runs `npm publish`, creates a GitHub Release, and sends a DingTalk notification.
+
+`master` does not re-run tests: code reaches it through a reviewed PR from `dev`, which is already covered by CI.
 
 Configure `NPM_TOKEN` and `DINGTALK_ROBOT_TOKEN` in Settings → Secrets.
 
