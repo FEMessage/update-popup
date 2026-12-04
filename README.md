@@ -104,6 +104,13 @@ against Vite's `base`. `options.inject` and `options.publicPath` are ignored in 
 
 No version file is generated in dev, and the runtime returns early without checking.
 
+TypeScript projects can reference the virtual module declaration from a type entry
+(e.g. `env.d.ts`):
+
+```ts
+/// <reference types="@femessage/update-popup/client" />
+```
+
 [⬆ Back to Top](#table-of-contents)
 
 ## Options

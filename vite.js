@@ -47,7 +47,7 @@ module.exports = function updatePopupVite(options) {
       if (id !== RESOLVED_ID) return
 
       // Vite 中由 base 决定静态资源访问路径，webpack 的 publicPath 不参与
-      return replaceStr(fs.readFileSync(resolve('src', 'main.js'), 'utf8'), {
+      const code = replaceStr(fs.readFileSync(resolve('src', 'main.js'), 'utf8'), {
         envKey: updatePopup.options.envKey,
         currentVersion: updatePopup.version,
         VERSION_FILE_PATH: correctPath(base, versionFileName)
@@ -55,6 +55,15 @@ module.exports = function updatePopupVite(options) {
         /process\.env\.NODE_ENV/g,
         JSON.stringify(isBuild ? 'production' : 'development')
       )
+      // 运行时模板靠字符串占位符拼接，pupa 对未知 token 会替换成空串且不报错。
+      // 本包升级若改了 src/main.js 的占位符格式，替换会静默失效（产物带占位符或空值、
+      // 运行时请求 404、版本永远读不到）。这里显式断言，让问题在构建/开发期直接暴露。
+      if (code.includes('{{') || code.includes('process.env.NODE_ENV')) {
+        throw new Error(
+          '[update-popup] 运行时模板占位符未全部替换，src/main.js 模板格式可能已变更'
+        )
+      }
+      return code
     },
     generateBundle() {
       this.emitFile({

@@ -19,6 +19,8 @@
     "utils",
     "index.js",
     "vite.js",
+    "vite.d.ts",
+    "client.d.ts",
     "nuxt.js",
     "poi.js"
   ],

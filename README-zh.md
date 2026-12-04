@@ -91,6 +91,12 @@ import 'virtual:update-popup'
 
 开发环境不生成版本号文件，运行时代码也会直接返回，不会发起检测。
 
+TypeScript 项目可在类型入口（如 `env.d.ts`）引用虚拟模块声明：
+
+```ts
+/// <reference types="@femessage/update-popup/client" />
+```
+
 [⬆ Back to Top](#table-of-contents)
 
 ## Options
