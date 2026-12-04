@@ -1,6 +1,6 @@
 # update-popup
 
-[![Build Status](https://badgen.net/travis/FEMessage/update-popup/master)](https://travis-ci.com/FEMessage/update-popup)
+[![CI](https://github.com/FEMessage/update-popup/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/FEMessage/update-popup/actions/workflows/ci.yml)
 [![NPM Download](https://badgen.net/npm/dm/@femessage/update-popup)](https://www.npmjs.com/package/@femessage/update-popup)
 [![NPM Version](https://badge.fury.io/js/%40femessage%2Fupdate-popup.svg)](https://www.npmjs.com/package/@femessage/update-popup)
 [![NPM License](https://badgen.net/npm/license/@femessage/update-popup)](https://github.com/FEMessage/update-popup/blob/master/LICENSE)
@@ -203,6 +203,16 @@ For those who are interested in contributing to this project, such as:
 - implement a new feature
 
 Please refer to our [contributing guide](https://github.com/FEMessage/.github/blob/master/CONTRIBUTING.md).
+
+### 发布流程
+
+CI 与发布由 GitHub Actions 驱动（`.github/workflows/ci.yml`）：
+
+- 所有 push 与 pull request 都会跑 `yarn test`；
+- 合并进 `master` 后，`standard-version` 依据 commit message 自动升版本号、生成 CHANGELOG，并推送 commit 与 tag；
+- 有新版本时依次执行 `npm publish`、创建 GitHub Release、推送钉钉通知。
+
+需要在仓库 Settings → Secrets 中配置 `NPM_TOKEN` 与 `DINGTALK_ROBOT_TOKEN`。
 
 [⬆ Back to Top](#table-of-contents)
 
