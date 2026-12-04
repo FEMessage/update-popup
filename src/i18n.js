@@ -10,13 +10,17 @@ export {DEFAULT_LOCALES}
 export function normalizeLocale(locale) {
   if (typeof locale !== 'string') return ''
 
-  return locale.trim().replace(/_/g, '-').toLowerCase()
+  return locale
+    .trim()
+    .replace(/_/g, '-')
+    .toLowerCase()
 }
 
 /**
  * 从候选 locale 中解析出可用 locale。
  *
- * 匹配顺序：精确匹配 → 语言前缀匹配 → fallbackLocale → defaultLocale。
+ * 匹配顺序：精确匹配 → 语言前缀匹配 → fallbackLocale → defaultLocale
+ * → 首个可用 locale，最终结果一定在 available 之内。
  * 中文繁简不自动降级（如 `zh-TW` 不会命中 `zh-CN`），避免出现繁体界面显示简体文案。
  *
  * @type {(
@@ -51,14 +55,16 @@ export function resolveLocale(
     if (prefixed) return prefixed.locale
   }
 
-  const fallback = fallbackLocale || defaultLocale
-  if (fallback) {
+  // 兜底只返回实际存在的 locale，避免把配置里不支持的 fallbackLocale 当作结果
+  for (const fallback of [fallbackLocale, defaultLocale]) {
     const key = normalizeLocale(fallback)
+    if (!key) continue
+
     const match = list.find(item => item.key === key)
-    return match ? match.locale : fallback
+    if (match) return match.locale
   }
 
-  return defaultLocale || ''
+  return list.length ? list[0].locale : normalizeLocale(defaultLocale)
 }
 
 /**

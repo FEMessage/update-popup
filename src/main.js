@@ -2,7 +2,7 @@ import 'vercel-toast/dist/vercel-toast.css'
 import {createToast} from 'vercel-toast'
 // 构建产物为 app/main.js 时解析到 app/config.js（插件生成）；
 // 直接运行 src/main.js 时解析到 src/config.js（默认配置）。
-import __UPDATE_POPUP_CONFIG__ from './config'
+import updatePopupConfig from './config'
 // 生成目录 app/ 与本目录 src/ 的上一级都是包根目录，两种运行方式都指向 src/i18n.js
 import {
   DEFAULT_LOCALES,
@@ -11,8 +11,8 @@ import {
   resolveLocale
 } from '../src/i18n'
 
-const CATALOG = mergeLocales(DEFAULT_LOCALES, __UPDATE_POPUP_CONFIG__.locales)
-const TOAST_STYLE_ID = 'update-popup-i18n-style'
+// 内置文案与项目覆盖只在这里合并一次
+const CATALOG = mergeLocales(DEFAULT_LOCALES, updatePopupConfig.locales)
 
 main()
 
@@ -45,26 +45,25 @@ function main() {
       const locale = resolveLocale(
         Object.keys(CATALOG),
         [
-          document.documentElement && document.documentElement.lang,
+          document.documentElement.lang,
+          ...(navigator.languages || []),
           navigator.language
         ],
-        __UPDATE_POPUP_CONFIG__.fallbackLocale,
-        __UPDATE_POPUP_CONFIG__.defaultLocale
+        updatePopupConfig.fallbackLocale,
+        updatePopupConfig.defaultLocale
       )
       const title = pickMessage(
         CATALOG,
         locale,
         'title',
-        __UPDATE_POPUP_CONFIG__.defaultLocale
+        updatePopupConfig.defaultLocale
       )
       const action = pickMessage(
         CATALOG,
         locale,
         'action',
-        __UPDATE_POPUP_CONFIG__.defaultLocale
+        updatePopupConfig.defaultLocale
       )
-
-      injectToastStyle()
 
       const toast = createToast(title, {
         action: {
@@ -76,8 +75,8 @@ function main() {
       })
 
       if (toast && toast.el) {
+        applyToastStyle(toast.el)
         toast.el.setAttribute('lang', locale)
-        // 预留 RTL 位置：解析出 dir 时在此设置 toast.el.setAttribute('dir', dir)
       }
     }, OneSecondMS)
   }
@@ -113,20 +112,19 @@ function main() {
 }
 
 /**
- * 覆盖 vercel-toast 的固定宽度，并允许提示文案换行，避免长文案在窄屏被裁切。
- * 用 JS 注入而非额外 CSS 文件，宿主无需配置样式处理器。
+ * 放宽本弹窗的宽度并允许长文案换行，避免在 441–508px 视口下被裁切。
+ * vercel-toast 会在插入约 50ms 后重写 toast 元素的 className，class 无法稳定保留，
+ * 因此直接写内联样式（属性不受影响），也不影响宿主页面上其他 vercel-toast。
+ * @param {HTMLDivElement} el
  */
-function injectToastStyle() {
-  if (document.getElementById(TOAST_STYLE_ID)) return
+function applyToastStyle(el) {
+  el.style.width = 'min(468px, calc(100vw - 40px))'
 
-  const style = document.createElement('style')
-  style.id = TOAST_STYLE_ID
-  style.textContent = [
-    '.toast-container{max-width:calc(100vw - 40px)}',
-    '.toast-container .toast{width:min(468px, calc(100vw - 40px))}',
-    '.toast-container .toast .toast-text{white-space:normal;word-break:break-word;overflow-wrap:anywhere}'
-  ].join('')
-  document.head.appendChild(style)
+  const text = el.querySelector('.toast-text')
+  if (text) {
+    text.style.wordBreak = 'break-word'
+    text.style.overflowWrap = 'anywhere'
+  }
 }
 
 /** @type {(newVersion: string, currentVersion: string) => boolean}*/

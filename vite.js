@@ -9,8 +9,8 @@ const {resolve, correctPath, replaceStr} = require('./utils')
 const NAME = 'femessage-update-popup'
 const VIRTUAL_ID = 'virtual:update-popup'
 const RESOLVED_ID = `\0${VIRTUAL_ID}`
-const CONFIG_VIRTUAL_ID = 'virtual:update-popup/config'
-const CONFIG_RESOLVED_ID = `\0${CONFIG_VIRTUAL_ID}`
+// config 没有物理文件，由虚拟模块承载运行时配置，仅供 RESOLVED_ID 内部引用
+const CONFIG_RESOLVED_ID = '\0virtual:update-popup/config'
 
 /**
  * Vite 插件：复用本包在浏览器端运行的代码，并在构建时生成版本号文件。
@@ -39,10 +39,10 @@ module.exports = function updatePopupVite(options) {
     },
     resolveId(id, importer) {
       if (id === VIRTUAL_ID) return RESOLVED_ID
-      // 运行时模板里的 config 与实际 i18n 模块没有物理路径，按本包位置解析
-      if (id === CONFIG_VIRTUAL_ID) return CONFIG_RESOLVED_ID
       if (importer === RESOLVED_ID) {
+        // 运行时模板里的 config 没有物理文件，指向虚拟模块
         if (id === './config') return CONFIG_RESOLVED_ID
+        // i18n 模块有物理文件，按本包位置解析
         if (id === '../src/i18n') return resolve('src', 'i18n.js')
         // 虚拟模块没有物理路径，Vite 默认从项目根目录解析裸模块，
         // 这里改为从本包所在位置解析，避免使用 pnpm 等严格依赖隔离时找不到 vercel-toast
@@ -58,11 +58,14 @@ module.exports = function updatePopupVite(options) {
       if (id !== RESOLVED_ID) return
 
       // Vite 中由 base 决定静态资源访问路径，webpack 的 publicPath 不参与
-      const code = replaceStr(fs.readFileSync(resolve('src', 'main.js'), 'utf8'), {
-        envKey: updatePopup.options.envKey,
-        currentVersion: updatePopup.version,
-        VERSION_FILE_PATH: correctPath(base, versionFileName)
-      }).replace(
+      const code = replaceStr(
+        fs.readFileSync(resolve('src', 'main.js'), 'utf8'),
+        {
+          envKey: updatePopup.options.envKey,
+          currentVersion: updatePopup.version,
+          VERSION_FILE_PATH: correctPath(base, versionFileName)
+        }
+      ).replace(
         /process\.env\.NODE_ENV/g,
         JSON.stringify(isBuild ? 'production' : 'development')
       )

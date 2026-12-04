@@ -175,7 +175,7 @@ Version filename.
 - Type: `object`
 - Default: `{defaultLocale: 'zh-CN', fallbackLocale: 'zh-CN', locales: {}}`
 
-Localized popup messages. `zh-CN` and `en-US` are built in; project overrides are merged per locale and per key, so a locale may override only one field.
+Localized popup messages. `zh-CN` and `en-US` are built in; project overrides are merged per locale and per key, so a locale may override only one field. This option works for the Vite plugin as well as the webpack / Nuxt integrations.
 
 ```js
 // vite.config.js
@@ -200,9 +200,11 @@ export default {
 }
 ```
 
-The locale is resolved when the toast shows, using `document.documentElement.lang` first and `navigator.language` second: exact match, then language-prefix match (e.g. `en-GB` → `en-US`; `zh-TW` never falls back to `zh-CN`), then `fallbackLocale`, then `defaultLocale`. Missing keys fall back to `defaultLocale`, then to the built-in messages, so an empty message is never rendered.
+The locale is resolved when the toast shows, using `document.documentElement.lang`, then the browser's preferred languages (`navigator.languages`), then `navigator.language`: exact match, then language-prefix match (e.g. `en-GB` → `en-US`; `zh-TW` never falls back to `zh-CN`), then `fallbackLocale`, then `defaultLocale`, and finally the first available locale. Missing keys fall back to `defaultLocale`, then to the built-in messages, so an empty message is never rendered.
 
 **Note**: when switching the app language at runtime, you must also update `document.documentElement.lang` to the new BCP-47 locale (e.g. `zh-CN` / `en-US`). It is the only public source of truth for the current language.
+
+Project integration rules (locale file layout, `<html lang>` sync, CI checks) are documented in [docs/i18n-convention.md](docs/i18n-convention.md).
 
 [⬆ Back to Top](#table-of-contents)
 

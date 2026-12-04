@@ -40,13 +40,18 @@ describe('locale 解析链', () => {
   })
 
   test('候选按顺序优先', () => {
-    expect(
-      resolveLocale(AVAILABLE, ['en-US', 'zh-CN'], 'zh-CN', 'zh-CN')
-    ).toBe('en-US')
+    expect(resolveLocale(AVAILABLE, ['en-US', 'zh-CN'], 'zh-CN', 'zh-CN')).toBe(
+      'en-US'
+    )
   })
 
   test('未知 locale 回退 fallbackLocale', () => {
     expect(resolveLocale(AVAILABLE, ['fr-FR'], 'en-US', 'zh-CN')).toBe('en-US')
+  })
+
+  test('fallbackLocale 不在可用列表中时只返回可用 locale', () => {
+    expect(resolveLocale(AVAILABLE, ['fr-FR'], 'fr-FR', 'zh-CN')).toBe('zh-CN')
+    expect(resolveLocale(['en-US'], ['fr-FR'], 'fr-FR', 'zh-CN')).toBe('en-US')
   })
 })
 
@@ -71,23 +76,18 @@ describe('文案查找与合并', () => {
   })
 
   test('catalog 为空时仍有硬兜底，不返回空串', () => {
-    expect(pickMessage({}, 'fr-FR', 'title', 'fr-FR')).toBe(
-      '发现新版本可用'
-    )
+    expect(pickMessage({}, 'fr-FR', 'title', 'fr-FR')).toBe('发现新版本可用')
     expect(pickMessage({}, 'fr-FR', 'action', 'fr-FR')).toBe('刷新')
   })
 
   test('不传 i18n 时文案与 1.0.x 逐字一致', () => {
     const catalog = mergeLocales(DEFAULT_LOCALES, {})
-    const locale = resolveLocale(
-      Object.keys(catalog),
-      [''],
-      'zh-CN',
-      'zh-CN'
-    )
+    const locale = resolveLocale(Object.keys(catalog), [''], 'zh-CN', 'zh-CN')
 
     expect(locale).toBe('zh-CN')
-    expect(pickMessage(catalog, locale, 'title', 'zh-CN')).toBe('发现新版本可用')
+    expect(pickMessage(catalog, locale, 'title', 'zh-CN')).toBe(
+      '发现新版本可用'
+    )
     expect(pickMessage(catalog, locale, 'action', 'zh-CN')).toBe('刷新')
   })
 })

@@ -8,7 +8,7 @@
 
 2. **文案唯一来源是项目的 locale 文件，插件内置文案仅作兜底**
 
-   key 使用命名空间 `updatePopup.title` / `updatePopup.action`，文件按 locale 命名：`locales/zh-CN.js`、`locales/en-US.js`。
+   key 是扁平的两个字段 `title` / `action`（在项目 locale 文件中通常放在 `updatePopup` 命名空间下），文件按 locale 命名：`locales/zh-CN.js`、`locales/en-US.js`。
 
 3. **构建配置直接引用项目 locale 文件，禁止两处各写一份副本**
 

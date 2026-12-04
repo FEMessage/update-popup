@@ -161,7 +161,7 @@ TypeScript 项目可在类型入口（如 `env.d.ts`）引用虚拟模块声明�
 - Type: `object`
 - Default: `{defaultLocale: 'zh-CN', fallbackLocale: 'zh-CN', locales: {}}`
 
-提示文案的多语言配置。内置 `zh-CN`、`en-US` 两份文案，项目覆盖按 locale、按 key 合并，可只覆盖其中一个字段。
+提示文案的多语言配置。内置 `zh-CN`、`en-US` 两份文案，项目覆盖按 locale、按 key 合并，可只覆盖其中一个字段。该选项在 Vite 插件与 webpack / Nuxt 接入中同样生效。
 
 ```js
 // vite.config.js
@@ -186,9 +186,11 @@ export default {
 }
 ```
 
-弹窗显示时按 `document.documentElement.lang`、`navigator.language` 的顺序解析语言：精确匹配 → 语言前缀匹配（如 `en-GB` → `en-US`；`zh-TW` 不会降级命中 `zh-CN`）→ `fallbackLocale` → `defaultLocale`。缺 key 时依次回退 `defaultLocale` 与内置文案，不会渲染空串。
+弹窗显示时依次按 `document.documentElement.lang`、浏览器偏好语言（`navigator.languages`）、`navigator.language` 解析语言：精确匹配 → 语言前缀匹配（如 `en-GB` → `en-US`；`zh-TW` 不会降级命中 `zh-CN`）→ `fallbackLocale` → `defaultLocale` → 首个可用语言。缺 key 时依次回退 `defaultLocale` 与内置文案，不会渲染空串。
 
 **注意**：应用内切换语言时必须同步更新 `document.documentElement.lang`（BCP-47，如 `zh-CN` / `en-US`），它是当前语言的唯一公开事实来源，否则弹窗仍使用旧语言。
+
+项目侧的接入规范（locale 文件组织、`<html lang>` 同步、CI 校验）见 [docs/i18n-convention.md](docs/i18n-convention.md)。
 
 [⬆ Back to Top](#table-of-contents)
 
