@@ -206,11 +206,12 @@ Please refer to our [contributing guide](https://github.com/FEMessage/.github/bl
 
 ### 发布流程
 
-CI 与发布由 GitHub Actions 驱动（`.github/workflows/ci.yml`）：
+CI 与发布由 GitHub Actions 驱动：
 
-- 所有 push 与 pull request 都会跑 `yarn test`；
-- 合并进 `master` 后，`standard-version` 依据 commit message 自动升版本号、生成 CHANGELOG，并推送 commit 与 tag；
-- 有新版本时依次执行 `npm publish`、创建 GitHub Release、推送钉钉通知。
+- `.github/workflows/ci.yml`：push 到 `dev` 与所有 pull request 会跑 `yarn test`；
+- `.github/workflows/release.yml`：push 到 `master` 触发发布 —— `standard-version` 依据 commit message 自动升版本号、生成 CHANGELOG，推送 commit 与 tag，然后 `npm publish`、创建 GitHub Release、推送钉钉通知。
+
+`master` 不重复跑测试：代码是通过 `dev` 的 PR 合进来的，CI 已经在那边验过了。
 
 需要在仓库 Settings → Secrets 中配置 `NPM_TOKEN` 与 `DINGTALK_ROBOT_TOKEN`。
 
