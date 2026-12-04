@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.2.0](https://github.com/FEMessage/update-popup/compare/v1.1.3...v1.2.0) (2026-12-04)
+
+
+### Features
+
+* vite support ([#40](https://github.com/FEMessage/update-popup/issues/40)) ([de29156](https://github.com/FEMessage/update-popup/commit/de29156))
+* vite support ([#40](https://github.com/FEMessage/update-popup/issues/40)) ([#41](https://github.com/FEMessage/update-popup/issues/41)) ([920ce30](https://github.com/FEMessage/update-popup/commit/920ce30))
+
+
+
 ### [1.1.3](https://github.com/FEMessage/update-popup/compare/v1.1.2...v1.1.3) (2021-07-22)
 
 
